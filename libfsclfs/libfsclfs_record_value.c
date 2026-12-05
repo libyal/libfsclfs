@@ -295,7 +295,7 @@ int libfsclfs_record_value_read_data(
 		goto on_error;
 	}
 	if( ( data_offset < sizeof( fsclfs_container_record_header_t ) )
-	 || ( (size_t) data_offset >= data_size ) )
+	 || ( (uint32_t) data_offset >= record_value->size ) )
 	{
 		libcerror_error_set(
 		 error,

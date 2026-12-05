@@ -41,14 +41,28 @@ int libfsclfs_store_open_file_io_handle(
      int access_flags,
      libfsclfs_error_t **error );
 
+/* Opens the containers using a Basic File IO (bfio) pool
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSCLFS_EXTERN \
+int libfsclfs_store_open_containers_file_io_pool(
+     libfsclfs_store_t *store,
+     libbfio_pool_t *file_io_pool,
+     libfsclfs_error_t **error );
+
 #endif /* !defined( LIBFSCLFS_HAVE_BFIO ) */
 
 int LLVMFuzzerTestOneInput(
      const uint8_t *data,
      size_t size )
 {
-	libbfio_handle_t *file_io_handle = NULL;
-	libfsclfs_store_t *store         = NULL;
+	libbfio_handle_t *container_file_io_handle = NULL;
+	libbfio_handle_t *file_io_handle           = NULL;
+	libbfio_pool_t *file_io_pool               = NULL;
+	libfsclfs_store_t *store                   = NULL;
+	int entry_index                            = 0;
+	int number_of_containers                   = 0;
+	int number_of_streams                      = 0;
 
 	if( libbfio_memory_range_initialize(
 	     &file_io_handle,
@@ -60,6 +74,14 @@ int LLVMFuzzerTestOneInput(
 	     file_io_handle,
 	     (uint8_t *) data,
 	     size,
+	     NULL ) != 1 )
+	{
+		goto on_error_libbfio;
+	}
+	if( libbfio_pool_initialize(
+	     &file_io_pool,
+	     0,
+	     0,
 	     NULL ) != 1 )
 	{
 		goto on_error_libbfio;
@@ -76,24 +98,104 @@ int LLVMFuzzerTestOneInput(
 	     LIBFSCLFS_OPEN_READ,
 	     NULL ) != 1 )
 	{
-		goto on_error_libfsclfs;
+		goto on_error_libfsclfs_store;
+	}
+	if( libbfio_pool_append_handle(
+	     file_io_pool,
+	     &entry_index,
+	     file_io_handle,
+	     LIBBFIO_OPEN_READ,
+	     NULL ) != 1 )
+	{
+		goto on_error_libfsclfs_store;
+	}
+	/* The file IO pool takes over management of the file IO handle
+	 */
+	file_io_handle = NULL;
+
+	if( size > 32256 )
+	{
+		if( libbfio_memory_range_initialize(
+		     &container_file_io_handle,
+		     NULL ) != 1 )
+		{
+			goto on_error_libfsclfs_store;
+		}
+		if( libbfio_memory_range_set(
+		     container_file_io_handle,
+		     (uint8_t *) &( data[ 32256 ] ),
+		     size - 32256,
+		     NULL ) != 1 )
+		{
+			goto on_error_libfsclfs_store;
+		}
+		if( libbfio_pool_append_handle(
+		     file_io_pool,
+		     &entry_index,
+		     container_file_io_handle,
+		     LIBBFIO_OPEN_READ,
+		     NULL ) != 1 )
+		{
+			goto on_error_libfsclfs_store;
+		}
+		/* The file IO pool takes over management of the container file IO handle
+		 */
+		container_file_io_handle = NULL;
+	}
+	if( libfsclfs_store_open_containers_file_io_pool(
+	     store,
+	     file_io_pool,
+	     NULL ) != 1 )
+	{
+		goto on_error_libfsclfs_store;
+	}
+	if( libfsclfs_store_get_number_of_containers(
+	     store,
+	     &number_of_containers,
+	     NULL ) != 1 )
+	{
+		goto on_error_libfsclfs_store;
+	}
+	if( libfsclfs_store_get_number_of_streams(
+	     store,
+	     &number_of_streams,
+	     NULL ) != 1 )
+	{
+		goto on_error_libfsclfs_store;
 	}
 	libfsclfs_store_close(
 	 store,
 	 NULL );
 
-on_error_libfsclfs:
+on_error_libfsclfs_store:
 	libfsclfs_store_free(
 	 &store,
 	 NULL );
 
 on_error_libbfio:
-	libbfio_handle_free(
-	 &file_io_handle,
-	 NULL );
-
+	/* Note that on error the store still has a reference to file_io_pool
+	 * that will be closed. Therefore the file IO pool and handles need to
+	 * be freed after closing or freeing the store.
+	 */
+	if( file_io_pool != NULL )
+	{
+		libbfio_pool_free(
+		 &file_io_pool,
+		 NULL );
+	}
+	if( container_file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &container_file_io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
 	return( 0 );
 }
 
 } /* extern "C" */
-

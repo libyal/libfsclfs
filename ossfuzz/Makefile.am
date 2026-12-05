@@ -13,6 +13,7 @@ AM_CPPFLAGS = \
 
 bin_PROGRAMS = \
 	container_fuzzer \
+	record_fuzzer \
 	store_fuzzer \
 	stream_fuzzer
 
@@ -22,6 +23,24 @@ container_fuzzer_SOURCES = \
 	ossfuzz_libfsclfs.h
 
 container_fuzzer_LDADD = \
+	@LIB_FUZZING_ENGINE@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsclfs/libfsclfs.la \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@LIBINTL@
+
+record_fuzzer_SOURCES = \
+	ossfuzz_libbfio.h \
+	ossfuzz_libfsclfs.h \
+	record_fuzzer.cc
+
+record_fuzzer_LDADD = \
 	@LIB_FUZZING_ENGINE@ \
 	@LIBBFIO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
@@ -69,7 +88,6 @@ stream_fuzzer_LDADD = \
 	@LIBCLOCALE_LIBADD@ \
 	@LIBCERROR_LIBADD@ \
 	@LIBINTL@
-
 endif
 
 DISTCLEANFILES = \
@@ -79,8 +97,9 @@ DISTCLEANFILES = \
 splint-local:
 	@echo "Running splint on container_fuzzer ..."
 	-splint -preproc -redef $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(container_fuzzer_SOURCES)
+	@echo "Running splint on record_fuzzer ..."
+	-splint -preproc -redef $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(record_fuzzer_SOURCES)
 	@echo "Running splint on store_fuzzer ..."
 	-splint -preproc -redef $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(store_fuzzer_SOURCES)
 	@echo "Running splint on stream_fuzzer ..."
 	-splint -preproc -redef $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(stream_fuzzer_SOURCES)
-

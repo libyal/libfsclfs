@@ -3024,6 +3024,394 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsclfs_store_open_containers_file_io_pool function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_store_open_containers_file_io_pool(
+     void )
+{
+	uint8_t container_data[ 512 ];
+
+	libbfio_handle_t *base_log_file_io_handle  = NULL;
+	libbfio_handle_t *container_file_io_handle = NULL;
+	libbfio_pool_t *file_io_pool               = NULL;
+	libcerror_error_t *error                   = NULL;
+	libfsclfs_store_t *store                   = NULL;
+	uint8_t *blf_data                          = NULL;
+	int entry_index                            = 0;
+	int result                                 = 0;
+
+	/* Build synthetic base log buffer
+	 */
+	blf_data = (uint8_t *) memory_allocate(
+	                        sizeof( uint8_t ) * 32256 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "blf_data",
+	 blf_data );
+
+	result = fsclfs_test_store_build_synthetic_base_log(
+	          blf_data,
+	          32256 );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	if( memory_set(
+	     container_data,
+	     0,
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+	result = libbfio_memory_range_initialize(
+	          &base_log_file_io_handle,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          base_log_file_io_handle,
+	          blf_data,
+	          32256,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_pool_initialize(
+	          &file_io_pool,
+	          0,
+	          0,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsclfs_store_initialize(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases: NULL store, unopened store
+	 */
+	result = libfsclfs_store_open_containers_file_io_pool(
+	          NULL,
+	          file_io_pool,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_store_open_containers_file_io_pool(
+	          store,
+	          file_io_pool,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Open store
+	 */
+	result = libfsclfs_store_open_file_io_handle(
+	          store,
+	          base_log_file_io_handle,
+	          LIBFSCLFS_OPEN_READ,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases: NULL pool, empty pool
+	 */
+	result = libfsclfs_store_open_containers_file_io_pool(
+	          store,
+	          NULL,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_store_open_containers_file_io_pool(
+	          store,
+	          file_io_pool,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Append already-open base_log_file_io_handle and unopened container_file_io_handle to pool
+	 */
+	result = libbfio_pool_append_handle(
+	          file_io_pool,
+	          &entry_index,
+	          base_log_file_io_handle,
+	          LIBBFIO_OPEN_READ,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	base_log_file_io_handle = NULL;
+
+	result = libbfio_memory_range_initialize(
+	          &container_file_io_handle,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          container_file_io_handle,
+	          container_data,
+	          512,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_pool_append_handle(
+	          file_io_pool,
+	          &entry_index,
+	          container_file_io_handle,
+	          LIBBFIO_OPEN_READ,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	container_file_io_handle = NULL;
+
+	/* Test valid open_containers_file_io_pool
+	 */
+	result = libfsclfs_store_open_containers_file_io_pool(
+	          store,
+	          file_io_pool,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case: container file IO pool already exists
+	 */
+	result = libfsclfs_store_open_containers_file_io_pool(
+	          store,
+	          file_io_pool,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsclfs_store_close(
+	          store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test duplicate block descriptor block_number error case (no leak)
+	 */
+	result = fsclfs_test_store_build_synthetic_base_log(
+	          blf_data,
+	          32256 );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( blf_data[ 188 + 24 + 20 ] ),
+	 0 );
+
+	result = libbfio_memory_range_initialize(
+	          &base_log_file_io_handle,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          base_log_file_io_handle,
+	          blf_data,
+	          32256,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsclfs_store_open_file_io_handle(
+	          store,
+	          base_log_file_io_handle,
+	          LIBFSCLFS_OPEN_READ,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_handle_free(
+	          &base_log_file_io_handle,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsclfs_store_free(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_pool_free(
+	          &file_io_pool,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 blf_data );
+
+	blf_data = NULL;
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( store != NULL )
+	{
+		libfsclfs_store_free(
+		 &store,
+		 NULL );
+	}
+	if( file_io_pool != NULL )
+	{
+		libbfio_pool_free(
+		 &file_io_pool,
+		 NULL );
+	}
+	if( container_file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &container_file_io_handle,
+		 NULL );
+	}
+	if( base_log_file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &base_log_file_io_handle,
+		 NULL );
+	}
+	if( blf_data != NULL )
+	{
+		memory_free(
+		 blf_data );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT ) */
 
 /* Tests the libfsclfs_store_open, libfsclfs_store_open_wide and
@@ -3374,6 +3762,10 @@ int main(
 	FSCLFS_TEST_RUN(
 	 "libfsclfs_store_basename",
 	 fsclfs_test_store_basename );
+
+	FSCLFS_TEST_RUN(
+	 "libfsclfs_store_open_containers_file_io_pool",
+	 fsclfs_test_store_open_containers_file_io_pool );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT ) */
 

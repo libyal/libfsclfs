@@ -140,13 +140,11 @@ int libfsclfs_store_open_containers(
      libfsclfs_store_t *store,
      libcerror_error_t **error );
 
-/* TODO
 LIBFSCLFS_EXTERN \
 int libfsclfs_store_open_containers_file_io_pool(
      libfsclfs_store_t *store,
      libbfio_pool_t *file_io_pool,
      libcerror_error_t **error );
-*/
 
 int libfsclfs_store_open_container(
      libfsclfs_internal_store_t *internal_store,

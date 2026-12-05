@@ -215,6 +215,15 @@ int libfsclfs_store_open_file_io_handle(
      int access_flags,
      libfsclfs_error_t **error );
 
+/* Opens the containers using a Basic File IO (bfio) pool
+ * Returns 1 if successful or -1 on error
+ */
+LIBFSCLFS_EXTERN \
+int libfsclfs_store_open_containers_file_io_pool(
+     libfsclfs_store_t *store,
+     libbfio_pool_t *file_io_pool,
+     libfsclfs_error_t **error );
+
 #endif /* defined( LIBFSCLFS_HAVE_BFIO ) */
 
 /* Opens the containers

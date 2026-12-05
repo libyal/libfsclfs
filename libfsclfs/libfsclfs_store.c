@@ -1119,6 +1119,204 @@ int libfsclfs_store_open_containers(
 	return( result );
 }
 
+/* Opens the containers using a Basic File IO (bfio) pool
+ * Returns 1 if successful or -1 on error
+ */
+int libfsclfs_store_open_containers_file_io_pool(
+     libfsclfs_store_t *store,
+     libbfio_pool_t *file_io_pool,
+     libcerror_error_t **error )
+{
+	libbfio_handle_t *file_io_handle           = NULL;
+	libfsclfs_internal_store_t *internal_store = NULL;
+	static char *function                      = "libfsclfs_store_open_containers_file_io_pool";
+	int bfio_access_flags                      = 0;
+	int entry_index                            = 0;
+	int handle_is_open                         = 0;
+	int number_of_container_descriptors        = 0;
+	int number_of_file_io_handles              = 0;
+
+	if( store == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid store.",
+		 function );
+
+		return( -1 );
+	}
+	internal_store = (libfsclfs_internal_store_t *) store;
+
+	if( internal_store->base_log_file_io_handle == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: invalid store - missing base log file IO handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( internal_store->container_file_io_pool != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid store - container file IO pool already exists.",
+		 function );
+
+		return( -1 );
+	}
+	if( file_io_pool == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid file IO pool.",
+		 function );
+
+		return( -1 );
+	}
+	if( ( ( internal_store->access_flags & LIBFSCLFS_ACCESS_FLAG_READ ) == 0 )
+	 && ( ( internal_store->access_flags & LIBFSCLFS_ACCESS_FLAG_WRITE ) == 0 ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
+		 "%s: unsupported access flags.",
+		 function );
+
+		return( -1 );
+	}
+	if( ( internal_store->access_flags & LIBFSCLFS_ACCESS_FLAG_WRITE ) != 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
+		 "%s: write access currently not supported.",
+		 function );
+
+		return( -1 );
+	}
+	if( libcdata_array_get_number_of_entries(
+	     internal_store->container_descriptors_array,
+	     &number_of_container_descriptors,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve number of container descriptors.",
+		 function );
+
+		return( -1 );
+	}
+	if( number_of_container_descriptors == 0 )
+	{
+		return( 1 );
+	}
+	if( libbfio_pool_get_number_of_handles(
+	     file_io_pool,
+	     &number_of_file_io_handles,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve number of handles in file IO pool.",
+		 function );
+
+		return( -1 );
+	}
+	if( number_of_file_io_handles == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: missing container file IO handles.",
+		 function );
+
+		return( -1 );
+	}
+	if( ( internal_store->access_flags & LIBFSCLFS_ACCESS_FLAG_READ ) != 0 )
+	{
+		bfio_access_flags = LIBBFIO_ACCESS_FLAG_READ;
+	}
+	for( entry_index = 0;
+	     entry_index < number_of_file_io_handles;
+	     entry_index++ )
+	{
+		if( libbfio_pool_get_handle(
+		     file_io_pool,
+		     entry_index,
+		     &file_io_handle,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve file IO handle: %d from pool.",
+			 function,
+			 entry_index );
+
+			return( -1 );
+		}
+		if( file_io_handle == NULL )
+		{
+			continue;
+		}
+		handle_is_open = libbfio_handle_is_open(
+		                  file_io_handle,
+		                  error );
+
+		if( handle_is_open == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_IO,
+			 LIBCERROR_IO_ERROR_GENERIC,
+			 "%s: unable to determine if file IO handle: %d is open.",
+			 function,
+			 entry_index );
+
+			return( -1 );
+		}
+		else if( handle_is_open == 0 )
+		{
+			if( libbfio_pool_open(
+			     file_io_pool,
+			     entry_index,
+			     bfio_access_flags,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_IO,
+				 LIBCERROR_IO_ERROR_OPEN_FAILED,
+				 "%s: unable to open file IO handle: %d in pool.",
+				 function,
+				 entry_index );
+
+				return( -1 );
+			}
+		}
+	}
+	internal_store->container_file_io_pool = file_io_pool;
+
+	return( 1 );
+}
+
 /* Opens a specific container
  * Returns 1 if successful or -1 on error
  */
@@ -1879,20 +2077,21 @@ int libfsclfs_store_read_block_descriptors(
      libcdata_array_t *block_descriptors_array,
      libcerror_error_t **error )
 {
-	libfsclfs_block_t *block                       = NULL;
-	libfsclfs_block_descriptor_t *block_descriptor = NULL;
-	uint8_t *record_data                           = NULL;
-	static char *function                          = "libfsclfs_store_read_block_descriptors";
-	size_t record_data_size                        = 0;
-	uint32_t block_descriptor_index                = 0;
-	uint32_t block_descriptors_data_size           = 0;
-	uint32_t number_of_block_descriptors           = 0;
-	uint32_t unknown2                              = 0;
-	uint32_t unknown3                              = 0;
+	libfsclfs_block_t *block                                = NULL;
+	libfsclfs_block_descriptor_t *block_descriptor          = NULL;
+	libfsclfs_block_descriptor_t *existing_block_descriptor = NULL;
+	uint8_t *record_data                                    = NULL;
+	static char *function                                   = "libfsclfs_store_read_block_descriptors";
+	size_t record_data_size                                 = 0;
+	uint32_t block_descriptor_index                         = 0;
+	uint32_t block_descriptors_data_size                    = 0;
+	uint32_t number_of_block_descriptors                    = 0;
+	uint32_t unknown2                                       = 0;
+	uint32_t unknown3                                       = 0;
 
 #if defined( HAVE_DEBUG_OUTPUT )
-	uint32_t value_32bit                           = 0;
-	uint64_t value_64bit                           = 0;
+	uint32_t value_32bit                                    = 0;
+	uint64_t value_64bit                                    = 0;
 #endif
 
 	if( internal_store == NULL )
@@ -2186,8 +2385,36 @@ int libfsclfs_store_read_block_descriptors(
 
 			goto on_error;
 		}
-		/* Note that this function also check if the block_number is within bounds
+		/* Note that this function also checks if the block_number is within bounds
 		 */
+		if( libcdata_array_get_entry_by_index(
+		     block_descriptors_array,
+		     (int) block_descriptor->block_number,
+		     (intptr_t **) &existing_block_descriptor,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve block descriptor: %" PRIu32 " from array.",
+			 function,
+			 block_descriptor->block_number );
+
+			goto on_error;
+		}
+		if( existing_block_descriptor != NULL )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+			 "%s: invalid block descriptor: %" PRIu32 " value already set.",
+			 function,
+			 block_descriptor->block_number );
+
+			goto on_error;
+		}
 		if( libcdata_array_set_entry_by_index(
 		     block_descriptors_array,
 		     (int) block_descriptor->block_number,
