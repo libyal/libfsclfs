@@ -133,10 +133,10 @@ void fsclfstools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBFSCLFS_VERSION_STRING );
 }
 
@@ -154,10 +154,10 @@ void fsclfstools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libfsclfs %s",
-         program,
+	 program,
 	 LIBFSCLFS_VERSION_STRING,
 	 LIBFSCLFS_VERSION_STRING );
 
@@ -191,7 +191,7 @@ void fsclfstools_output_version_detailed_fprint(
 	 ", libftxr %s",
 	 LIBFTXR_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }

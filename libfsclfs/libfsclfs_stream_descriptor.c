@@ -200,14 +200,15 @@ int libfsclfs_stream_descriptor_read_data(
 		 data_size,
 		 0 );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( data_size != sizeof( fsclfs_base_log_stream_attributes_record_data_t ) )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported stream descriptor data size: %" PRIzd "\n",
+		 "%s: unsupported stream descriptor data size: %" PRIzd ".",
 		 function,
 		 data_size );
 
@@ -526,7 +527,7 @@ int libfsclfs_stream_descriptor_get_last_lsn(
      uint64_t *last_lsn,
      libcerror_error_t **error )
 {
-	static char *function = "libfsclfs_stream_get_last_lsn";
+	static char *function = "libfsclfs_stream_descriptor_get_last_lsn";
 
 	if( stream_descriptor == NULL )
 	{

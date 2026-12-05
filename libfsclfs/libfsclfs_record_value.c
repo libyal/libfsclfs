@@ -200,7 +200,8 @@ int libfsclfs_record_value_read_data(
 		 sizeof( fsclfs_container_record_header_t ),
 		 0 );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	byte_stream_copy_to_uint64_little_endian(
 	 ( (fsclfs_container_record_header_t *) data )->virtual_lsn,
 	 record_value->virtual_lsn );
@@ -362,7 +363,8 @@ int libfsclfs_record_value_read_data(
 		 record_value->data_size,
 		 0 );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	return( 1 );
 
 on_error:

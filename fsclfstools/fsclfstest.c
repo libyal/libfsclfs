@@ -597,7 +597,7 @@ int main( int argc, char * const argv[] )
 	 1 );
 
 	if( libclocale_initialize(
-             "fsclfstools",
+	     "fsclfstools",
 	     &error ) != 1 )
 	{
 		fprintf(
@@ -606,9 +606,9 @@ int main( int argc, char * const argv[] )
 
 		goto on_error;
 	}
-        if( fsclfstools_output_initialize(
-             _IONBF,
-             &error ) != 1 )
+	if( fsclfstools_output_initialize(
+	     _IONBF,
+	     &error ) != 1 )
 	{
 		fprintf(
 		 stderr,

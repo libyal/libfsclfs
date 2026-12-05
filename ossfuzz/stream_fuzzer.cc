@@ -89,7 +89,7 @@ int LLVMFuzzerTestOneInput(
 	}
 	if( number_of_streams > 0 )
 	{
-		if( libfsclfs_store_get_stream_by_index(
+		if( libfsclfs_store_get_stream(
 		     store,
 		     0,
 		     &stream,

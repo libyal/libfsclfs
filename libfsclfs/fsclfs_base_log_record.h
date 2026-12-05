@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _FSCLFS_BSAE_LOG_RECORD_H )
-#define _FSCLFS_BSAE_LOG_RECORD_H
+#if !defined( _FSCLFS_BASE_LOG_RECORD_H )
+#define _FSCLFS_BASE_LOG_RECORD_H
 
 #include <common.h>
 #include <types.h>
@@ -359,5 +359,5 @@ struct fsclfs_base_log_container_attributes_record_data
 }
 #endif
 
-#endif /* !defined( _FSCLFS_BSAE_LOG_RECORD_H ) */
+#endif /* !defined( _FSCLFS_BASE_LOG_RECORD_H ) */
 

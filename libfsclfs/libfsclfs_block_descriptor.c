@@ -188,14 +188,15 @@ int libfsclfs_block_descriptor_read_data(
 		 data_size,
 		 0 );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( data_size != sizeof( fsclfs_base_log_block_descriptor_t ) )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported block descriptor data size: %" PRIzd "\n",
+		 "%s: unsupported block descriptor data size: %" PRIzd ".",
 		 function,
 		 data_size );
 

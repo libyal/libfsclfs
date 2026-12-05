@@ -89,7 +89,7 @@ int main(
 
 	FSCLFS_TEST_RUN(
 	 "fsclfstools_output_initialize",
-	 fsclfs_test_tools_output_initialize )
+	 fsclfs_test_tools_output_initialize );
 
 	/* TODO add tests for fsclfstools_output_copyright_fprint */
 

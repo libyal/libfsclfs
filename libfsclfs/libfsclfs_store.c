@@ -430,28 +430,29 @@ int libfsclfs_store_open(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( libbfio_file_set_name(
 	     file_io_handle,
 	     filename,
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -600,30 +601,31 @@ int libfsclfs_store_open_wide(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( libbfio_file_set_name_wide(
 	     file_io_handle,
 	     filename,
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 	if( libfsclfs_store_open_file_io_handle(
 	     store,
@@ -1074,7 +1076,8 @@ int libfsclfs_store_open_containers(
 			 function,
 			 container_location );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfsclfs_store_open_container_wide(
 		          internal_store,
@@ -1181,16 +1184,17 @@ int libfsclfs_store_open_container(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	filename_length = narrow_string_length(
 	                   filename );
 
@@ -1200,14 +1204,14 @@ int libfsclfs_store_open_container(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 	if( libfsclfs_store_open_container_file_io_handle(
 	     internal_store,
@@ -1249,7 +1253,7 @@ int libfsclfs_store_open_container_wide(
      libcerror_error_t **error )
 {
 	libbfio_handle_t *file_io_handle = NULL;
-	static char *function            = "libfsclfs_container_open_wide";
+	static char *function            = "libfsclfs_store_open_container_wide";
 	size_t filename_length           = 0;
 
 	if( internal_store == NULL )
@@ -1296,7 +1300,7 @@ int libfsclfs_store_open_container_wide(
 		 "%s: unable to create file IO handle.",
 		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libbfio_handle_set_track_offsets_read(
@@ -1304,16 +1308,17 @@ int libfsclfs_store_open_container_wide(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	filename_length = wide_string_length(
 	                   filename );
 
@@ -1323,14 +1328,14 @@ int libfsclfs_store_open_container_wide(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 	if( libfsclfs_store_open_container_file_io_handle(
 	     internal_store,
@@ -1473,14 +1478,14 @@ int libfsclfs_store_open_container_file_io_handle(
 	     bfio_access_flags,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_IO,
-                 LIBCERROR_IO_ERROR_OPEN_FAILED,
-                 "%s: unable to open file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 "%s: unable to open file IO handle.",
+		 function );
 
-                return( -1 );
+		return( -1 );
 	}
 	/* This function currently does not allow the file_io_handle to be set more than once
 	 */
@@ -1557,7 +1562,8 @@ int libfsclfs_store_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_store->base_log_file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1726,7 +1732,8 @@ int libfsclfs_store_open_read(
 		libcnotify_printf(
 		 "Reading block descriptors\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( libcdata_array_initialize(
 	     &block_descriptors_array,
 	     0,
@@ -1814,7 +1821,8 @@ int libfsclfs_store_open_read(
 				libcnotify_printf(
 				 "Reading store metadata\n" );
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			if( libfsclfs_store_read_store_metadata(
 			     internal_store,
 			     file_io_handle,
@@ -1987,7 +1995,8 @@ int libfsclfs_store_read_block_descriptors(
 		 sizeof( fsclfs_base_log_block_descriptors_header_t ),
 		 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	byte_stream_copy_to_uint32_little_endian(
 	 ( (fsclfs_base_log_block_descriptors_header_t *) record_data )->unknown2,
 	 unknown2 );
@@ -2053,7 +2062,8 @@ int libfsclfs_store_read_block_descriptors(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	record_data_size -= sizeof( fsclfs_base_log_block_descriptors_header_t );
 
 	if( unknown2 != 0x00005f1c )
@@ -2116,7 +2126,8 @@ int libfsclfs_store_read_block_descriptors(
 		 block_descriptors_data_size,
 		 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( libcdata_array_resize(
 	     block_descriptors_array,
 	     (int) number_of_block_descriptors,
@@ -2157,7 +2168,8 @@ int libfsclfs_store_read_block_descriptors(
 			 function,
 			 block_descriptor_index );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 /* TODO replace direct pass of sizeof() */
 		if( libfsclfs_block_descriptor_read_data(
 		     block_descriptor,
@@ -2202,7 +2214,8 @@ int libfsclfs_store_read_block_descriptors(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( libfsclfs_block_free(
 	     &block,
 	     error ) != 1 )
@@ -2270,7 +2283,7 @@ int libfsclfs_store_read_store_metadata(
 	uint32_t block_file_attributes_offset                  = 0;
 	uint32_t value_32bit                                   = 0;
 	int result                                             = 0;
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
 	if( internal_store == NULL )
 	{
@@ -2372,7 +2385,8 @@ int libfsclfs_store_read_store_metadata(
 		 sizeof( fsclfs_base_log_store_metadata_header_t ),
 		 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	byte_stream_copy_to_uint32_little_endian(
 	 ( (fsclfs_base_log_store_metadata_header_t *) record_data )->dump_count,
 	 dump_count );
@@ -2444,7 +2458,8 @@ int libfsclfs_store_read_store_metadata(
 			  48,
 			  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
 			  error );
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( result != 1 )
 		{
 			libcerror_error_set(
@@ -2676,7 +2691,8 @@ int libfsclfs_store_read_store_metadata(
 			 function,
 			 information_record_size );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( ( information_record_size < 8 )
 		 || ( ( record_data_offset + information_record_size ) > record_data_size ) )
 		{
@@ -2719,7 +2735,8 @@ int libfsclfs_store_read_store_metadata(
 			 information_record_size,
 			 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( information_record_type == 0xc1fdf006 )
 		{
 			if( information_record_size != sizeof( fsclfs_base_log_file_information_record_data_t ) )
@@ -3015,7 +3032,8 @@ int libfsclfs_store_read_store_metadata(
 					  LIBUNA_ENDIAN_LITTLE,
 					  &value_string_size,
 					  error );
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				if( result != 1 )
 				{
 					libcerror_error_set(
@@ -3057,7 +3075,8 @@ int libfsclfs_store_read_store_metadata(
 					  name_data_size,
 					  LIBUNA_ENDIAN_LITTLE,
 					  error );
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				if( result != 1 )
 				{
 					libcerror_error_set(
@@ -3083,7 +3102,8 @@ int libfsclfs_store_read_store_metadata(
 				libcnotify_printf(
 				 "\n" );
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			record_data                   += name_data_size;
 			record_data_offset            += name_data_size;
 			information_records_data_size -= name_data_size;
@@ -3103,7 +3123,8 @@ int libfsclfs_store_read_store_metadata(
 					 alignment_padding_size,
 					 0 );
 				}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				record_data                   += alignment_padding_size;
 				record_data_offset            += alignment_padding_size;
 				information_records_data_size -= alignment_padding_size;
@@ -3332,7 +3353,7 @@ int libfsclfs_block_read_record_values(
 	int entry_index                        = 0;
 
 #if defined( HAVE_DEBUG_OUTPUT )
-        uint32_t container_logical_number      = 0;
+	uint32_t container_logical_number      = 0;
 	uint16_t record_number                 = 0;
 #endif
 
@@ -3474,7 +3495,8 @@ int libfsclfs_block_read_record_values(
 					 alignment_padding_size,
 					 0 );
 				}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				record_data        += alignment_padding_size;
 				record_data_size   -= alignment_padding_size;
 				record_data_offset += alignment_padding_size;
@@ -3504,7 +3526,8 @@ int libfsclfs_block_read_record_values(
 			 record_number,
 			 block_offset );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 /* TODO what about block outside the container */
 		if( block->next_block_lsn != 0 )
 		{
@@ -4648,7 +4671,7 @@ int libfsclfs_store_get_container_physical_number(
      libcerror_error_t **error )
 {
 	libfsclfs_container_descriptor_t *container_descriptor = NULL;
-	static char *function                                  = "libfsclfs_store_set_basename_wide";
+	static char *function                                  = "libfsclfs_store_get_container_physical_number";
 	int container_descriptor_index                         = 0;
 	int number_of_container_descriptors                    = 0;
 

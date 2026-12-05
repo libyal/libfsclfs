@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -39,6 +40,8 @@
 #include "fsclfs_test_unused.h"
 
 #include "../libfsclfs/libfsclfs_container.h"
+#include "../libfsclfs/libfsclfs_container_descriptor.h"
+#include "../libfsclfs/libfsclfs_store.h"
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER ) && SIZEOF_WCHAR_T != 2 && SIZEOF_WCHAR_T != 4
 #error Unsupported size of wchar_t
@@ -488,6 +491,1705 @@ on_error:
 
 #if defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT )
 
+/* Tests the libfsclfs_container_initialize function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_container_initialize(
+     void )
+{
+	libcerror_error_t *error                               = NULL;
+	libfsclfs_container_t *container                       = NULL;
+	libfsclfs_container_descriptor_t *container_descriptor = NULL;
+	libfsclfs_store_t *store                               = NULL;
+	int result                                             = 0;
+
+#if defined( HAVE_FSCLFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests                        = 1;
+	int number_of_memset_fail_tests                        = 1;
+	int test_number                                        = 0;
+#endif
+
+	/* Initialize test
+	 */
+	result = libfsclfs_store_initialize(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_initialize(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfsclfs_container_initialize(
+	          &container,
+	          (libfsclfs_internal_store_t *) store,
+	          container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_free(
+	          &container,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsclfs_container_initialize(
+	          NULL,
+	          (libfsclfs_internal_store_t *) store,
+	          container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	container = (libfsclfs_container_t *) 0x12345678UL;
+
+	result = libfsclfs_container_initialize(
+	          &container,
+	          (libfsclfs_internal_store_t *) store,
+	          container_descriptor,
+	          &error );
+
+	container = NULL;
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_container_initialize(
+	          &container,
+	          NULL,
+	          container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_container_initialize(
+	          &container,
+	          (libfsclfs_internal_store_t *) store,
+	          NULL,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSCLFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsclfs_container_initialize with malloc failing
+		 */
+		fsclfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsclfs_container_initialize(
+		          &container,
+		          (libfsclfs_internal_store_t *) store,
+		          container_descriptor,
+		          &error );
+
+		if( fsclfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsclfs_test_malloc_attempts_before_fail = -1;
+
+			if( container != NULL )
+			{
+				libfsclfs_container_free(
+				 &container,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSCLFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSCLFS_TEST_ASSERT_IS_NULL(
+			 "container",
+			 container );
+
+			FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsclfs_container_initialize with memset failing
+		 */
+		fsclfs_test_memset_attempts_before_fail = test_number;
+
+		result = libfsclfs_container_initialize(
+		          &container,
+		          (libfsclfs_internal_store_t *) store,
+		          container_descriptor,
+		          &error );
+
+		if( fsclfs_test_memset_attempts_before_fail != -1 )
+		{
+			fsclfs_test_memset_attempts_before_fail = -1;
+
+			if( container != NULL )
+			{
+				libfsclfs_container_free(
+				 &container,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSCLFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSCLFS_TEST_ASSERT_IS_NULL(
+			 "container",
+			 container );
+
+			FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSCLFS_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libfsclfs_container_descriptor_free(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_store_free(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( container != NULL )
+	{
+		libfsclfs_container_free(
+		 &container,
+		 NULL );
+	}
+	if( container_descriptor != NULL )
+	{
+		libfsclfs_container_descriptor_free(
+		 &container_descriptor,
+		 NULL );
+	}
+	if( store != NULL )
+	{
+		libfsclfs_store_free(
+		 &store,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsclfs_container_open error cases
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_container_open_error(
+     void )
+{
+	libcerror_error_t *error                               = NULL;
+	libfsclfs_container_t *container                       = NULL;
+	libfsclfs_container_descriptor_t *container_descriptor = NULL;
+	libfsclfs_store_t *store                               = NULL;
+	int result                                             = 0;
+
+	/* Initialize test
+	 */
+	result = libfsclfs_store_initialize(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_initialize(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_initialize(
+	          &container,
+	          (libfsclfs_internal_store_t *) store,
+	          container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsclfs_container_open(
+	          NULL,
+	          "nonexistent_container",
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	( (libfsclfs_internal_container_t *) container )->container_descriptor = NULL;
+
+	result = libfsclfs_container_open(
+	          container,
+	          "nonexistent_container",
+	          &error );
+
+	( (libfsclfs_internal_container_t *) container )->container_descriptor = container_descriptor;
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_container_open(
+	          container,
+	          "nonexistent_container",
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	result = libfsclfs_container_open_wide(
+	          NULL,
+	          L"nonexistent_container",
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	( (libfsclfs_internal_container_t *) container )->container_descriptor = NULL;
+
+	result = libfsclfs_container_open_wide(
+	          container,
+	          L"nonexistent_container",
+	          &error );
+
+	( (libfsclfs_internal_container_t *) container )->container_descriptor = container_descriptor;
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_container_open_wide(
+	          container,
+	          L"nonexistent_container",
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	/* Clean up
+	 */
+	result = libfsclfs_container_free(
+	          &container,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_free(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_store_free(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( container != NULL )
+	{
+		libfsclfs_container_free(
+		 &container,
+		 NULL );
+	}
+	if( container_descriptor != NULL )
+	{
+		libfsclfs_container_descriptor_free(
+		 &container_descriptor,
+		 NULL );
+	}
+	if( store != NULL )
+	{
+		libfsclfs_store_free(
+		 &store,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsclfs_container_get_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_container_get_size(
+     void )
+{
+	libcerror_error_t *error                               = NULL;
+	libfsclfs_container_t *container                       = NULL;
+	libfsclfs_container_descriptor_t *container_descriptor = NULL;
+	libfsclfs_store_t *store                               = NULL;
+	size64_t size                                          = 0;
+	int result                                             = 0;
+
+	/* Initialize test
+	 */
+	result = libfsclfs_store_initialize(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_initialize(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	container_descriptor->file_size = 0x00a00000;
+
+	result = libfsclfs_container_initialize(
+	          &container,
+	          (libfsclfs_internal_store_t *) store,
+	          container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfsclfs_container_get_size(
+	          container,
+	          &size,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_EQUAL_UINT64(
+	 "size",
+	 size,
+	 (size64_t) 0x00a00000 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsclfs_container_get_size(
+	          NULL,
+	          &size,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_container_get_size(
+	          container,
+	          NULL,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsclfs_container_free(
+	          &container,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_free(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_store_free(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( container != NULL )
+	{
+		libfsclfs_container_free(
+		 &container,
+		 NULL );
+	}
+	if( container_descriptor != NULL )
+	{
+		libfsclfs_container_descriptor_free(
+		 &container_descriptor,
+		 NULL );
+	}
+	if( store != NULL )
+	{
+		libfsclfs_store_free(
+		 &store,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsclfs_container_get_utf8_name_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_container_get_utf8_name_size(
+     void )
+{
+	libcerror_error_t *error                               = NULL;
+	libfsclfs_container_t *container                       = NULL;
+	libfsclfs_container_descriptor_t *container_descriptor = NULL;
+	libfsclfs_store_t *store                               = NULL;
+	size_t utf8_string_size                                = 0;
+	int result                                             = 0;
+
+	/* Initialize test
+	 */
+	result = libfsclfs_store_initialize(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_initialize(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_initialize(
+	          &container,
+	          (libfsclfs_internal_store_t *) store,
+	          container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	container_descriptor->name = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 8 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor->name",
+	 container_descriptor->name );
+
+	container_descriptor->name_size = 8;
+
+	container_descriptor->name[ 0 ] = 0x78;
+	container_descriptor->name[ 1 ] = 0x00;
+	container_descriptor->name[ 2 ] = 0x79;
+	container_descriptor->name[ 3 ] = 0x00;
+	container_descriptor->name[ 4 ] = 0x7a;
+	container_descriptor->name[ 5 ] = 0x00;
+	container_descriptor->name[ 6 ] = 0x00;
+	container_descriptor->name[ 7 ] = 0x00;
+
+	/* Test regular cases
+	 */
+	result = libfsclfs_container_get_utf8_name_size(
+	          container,
+	          &utf8_string_size,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 4 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsclfs_container_get_utf8_name_size(
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_container_get_utf8_name_size(
+	          container,
+	          NULL,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsclfs_container_free(
+	          &container,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_free(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_store_free(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( container != NULL )
+	{
+		libfsclfs_container_free(
+		 &container,
+		 NULL );
+	}
+	if( container_descriptor != NULL )
+	{
+		libfsclfs_container_descriptor_free(
+		 &container_descriptor,
+		 NULL );
+	}
+	if( store != NULL )
+	{
+		libfsclfs_store_free(
+		 &store,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsclfs_container_get_utf8_name function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_container_get_utf8_name(
+     void )
+{
+	uint8_t utf8_string[ 16 ];
+
+	libcerror_error_t *error                               = NULL;
+	libfsclfs_container_t *container                       = NULL;
+	libfsclfs_container_descriptor_t *container_descriptor = NULL;
+	libfsclfs_store_t *store                               = NULL;
+	int result                                             = 0;
+
+	/* Initialize test
+	 */
+	result = libfsclfs_store_initialize(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_initialize(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_initialize(
+	          &container,
+	          (libfsclfs_internal_store_t *) store,
+	          container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	container_descriptor->name = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 8 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor->name",
+	 container_descriptor->name );
+
+	container_descriptor->name_size = 8;
+
+	container_descriptor->name[ 0 ] = 0x78;
+	container_descriptor->name[ 1 ] = 0x00;
+	container_descriptor->name[ 2 ] = 0x79;
+	container_descriptor->name[ 3 ] = 0x00;
+	container_descriptor->name[ 4 ] = 0x7a;
+	container_descriptor->name[ 5 ] = 0x00;
+	container_descriptor->name[ 6 ] = 0x00;
+	container_descriptor->name[ 7 ] = 0x00;
+
+	/* Test regular cases
+	 */
+	result = libfsclfs_container_get_utf8_name(
+	          container,
+	          utf8_string,
+	          16,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsclfs_container_get_utf8_name(
+	          NULL,
+	          utf8_string,
+	          16,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_container_get_utf8_name(
+	          container,
+	          NULL,
+	          16,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsclfs_container_free(
+	          &container,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_free(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_store_free(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( container != NULL )
+	{
+		libfsclfs_container_free(
+		 &container,
+		 NULL );
+	}
+	if( container_descriptor != NULL )
+	{
+		libfsclfs_container_descriptor_free(
+		 &container_descriptor,
+		 NULL );
+	}
+	if( store != NULL )
+	{
+		libfsclfs_store_free(
+		 &store,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsclfs_container_get_utf16_name_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_container_get_utf16_name_size(
+     void )
+{
+	libcerror_error_t *error                               = NULL;
+	libfsclfs_container_t *container                       = NULL;
+	libfsclfs_container_descriptor_t *container_descriptor = NULL;
+	libfsclfs_store_t *store                               = NULL;
+	size_t utf16_string_size                               = 0;
+	int result                                             = 0;
+
+	/* Initialize test
+	 */
+	result = libfsclfs_store_initialize(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_initialize(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_initialize(
+	          &container,
+	          (libfsclfs_internal_store_t *) store,
+	          container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	container_descriptor->name = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 8 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor->name",
+	 container_descriptor->name );
+
+	container_descriptor->name_size = 8;
+
+	container_descriptor->name[ 0 ] = 0x78;
+	container_descriptor->name[ 1 ] = 0x00;
+	container_descriptor->name[ 2 ] = 0x79;
+	container_descriptor->name[ 3 ] = 0x00;
+	container_descriptor->name[ 4 ] = 0x7a;
+	container_descriptor->name[ 5 ] = 0x00;
+	container_descriptor->name[ 6 ] = 0x00;
+	container_descriptor->name[ 7 ] = 0x00;
+
+	/* Test regular cases
+	 */
+	result = libfsclfs_container_get_utf16_name_size(
+	          container,
+	          &utf16_string_size,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_EQUAL_SIZE(
+	 "utf16_string_size",
+	 utf16_string_size,
+	 (size_t) 4 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsclfs_container_get_utf16_name_size(
+	          NULL,
+	          &utf16_string_size,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_container_get_utf16_name_size(
+	          container,
+	          NULL,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsclfs_container_free(
+	          &container,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_free(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_store_free(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( container != NULL )
+	{
+		libfsclfs_container_free(
+		 &container,
+		 NULL );
+	}
+	if( container_descriptor != NULL )
+	{
+		libfsclfs_container_descriptor_free(
+		 &container_descriptor,
+		 NULL );
+	}
+	if( store != NULL )
+	{
+		libfsclfs_store_free(
+		 &store,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsclfs_container_get_utf16_name function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_container_get_utf16_name(
+     void )
+{
+	uint16_t utf16_string[ 16 ];
+
+	libcerror_error_t *error                               = NULL;
+	libfsclfs_container_t *container                       = NULL;
+	libfsclfs_container_descriptor_t *container_descriptor = NULL;
+	libfsclfs_store_t *store                               = NULL;
+	int result                                             = 0;
+
+	/* Initialize test
+	 */
+	result = libfsclfs_store_initialize(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_initialize(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_initialize(
+	          &container,
+	          (libfsclfs_internal_store_t *) store,
+	          container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	container_descriptor->name = (uint8_t *) memory_allocate(
+	                                          sizeof( uint8_t ) * 8 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "container_descriptor->name",
+	 container_descriptor->name );
+
+	container_descriptor->name_size = 8;
+
+	container_descriptor->name[ 0 ] = 0x78;
+	container_descriptor->name[ 1 ] = 0x00;
+	container_descriptor->name[ 2 ] = 0x79;
+	container_descriptor->name[ 3 ] = 0x00;
+	container_descriptor->name[ 4 ] = 0x7a;
+	container_descriptor->name[ 5 ] = 0x00;
+	container_descriptor->name[ 6 ] = 0x00;
+	container_descriptor->name[ 7 ] = 0x00;
+
+	/* Test regular cases
+	 */
+	result = libfsclfs_container_get_utf16_name(
+	          container,
+	          utf16_string,
+	          16,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsclfs_container_get_utf16_name(
+	          NULL,
+	          utf16_string,
+	          16,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_container_get_utf16_name(
+	          container,
+	          NULL,
+	          16,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsclfs_container_free(
+	          &container,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container",
+	 container );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_container_descriptor_free(
+	          &container_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "container_descriptor",
+	 container_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsclfs_store_free(
+	          &store,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "store",
+	 store );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( container != NULL )
+	{
+		libfsclfs_container_free(
+		 &container,
+		 NULL );
+	}
+	if( container_descriptor != NULL )
+	{
+		libfsclfs_container_descriptor_free(
+		 &container_descriptor,
+		 NULL );
+	}
+	if( store != NULL )
+	{
+		libfsclfs_store_free(
+		 &store,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* Tests the libfsclfs_container_open function
  * Returns 1 if successful or 0 if not
  */
@@ -753,9 +2455,11 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT )
 
-	/* TODO: add tests for libfsclfs_container_initialize */
+	FSCLFS_TEST_RUN(
+	 "libfsclfs_container_initialize",
+	 fsclfs_test_container_initialize );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT ) */
+#endif
 
 	FSCLFS_TEST_RUN(
 	 "libfsclfs_container_free",
@@ -763,15 +2467,29 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT )
 
-	/* TODO: add tests for libfsclfs_container_get_size */
+	FSCLFS_TEST_RUN(
+	 "libfsclfs_container_open",
+	 fsclfs_test_container_open_error );
 
-	/* TODO: add tests for libfsclfs_container_get_utf8_name_size */
+	FSCLFS_TEST_RUN(
+	 "libfsclfs_container_get_size",
+	 fsclfs_test_container_get_size );
 
-	/* TODO: add tests for libfsclfs_container_get_utf8_name */
+	FSCLFS_TEST_RUN(
+	 "libfsclfs_container_get_utf8_name_size",
+	 fsclfs_test_container_get_utf8_name_size );
 
-	/* TODO: add tests for libfsclfs_container_get_utf16_name_size */
+	FSCLFS_TEST_RUN(
+	 "libfsclfs_container_get_utf8_name",
+	 fsclfs_test_container_get_utf8_name );
 
-	/* TODO: add tests for libfsclfs_container_get_utf16_name */
+	FSCLFS_TEST_RUN(
+	 "libfsclfs_container_get_utf16_name_size",
+	 fsclfs_test_container_get_utf16_name_size );
+
+	FSCLFS_TEST_RUN(
+	 "libfsclfs_container_get_utf16_name",
+	 fsclfs_test_container_get_utf16_name );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT ) */
 

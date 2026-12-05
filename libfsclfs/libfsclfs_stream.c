@@ -433,8 +433,8 @@ int libfsclfs_stream_get_record_by_lsn(
 	libfsclfs_internal_stream_t *internal_stream = NULL;
 	libfsclfs_record_value_t *record_value       = NULL;
 	static char *function                        = "libfsclfs_stream_get_record_by_lsn";
-        uint32_t block_offset                        = 0;
-        uint32_t container_logical_number            = 0;
+	uint32_t block_offset                        = 0;
+	uint32_t container_logical_number            = 0;
 	uint16_t record_number                       = 0;
 	int result                                   = 0;
 
@@ -496,7 +496,7 @@ int libfsclfs_stream_get_record_by_lsn(
 		return( -1 );
 	}
 	block_offset             = (uint32_t) ( record_lsn & 0xfffffe00UL );
-        container_logical_number = (uint32_t) ( record_lsn >> 32 );
+	container_logical_number = (uint32_t) ( record_lsn >> 32 );
 	record_number            = (uint16_t) ( record_lsn & 0x01ff );
 
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -510,7 +510,8 @@ int libfsclfs_stream_get_record_by_lsn(
 		 record_number,
 		 block_offset );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( record_lsn == 0 )
 	{
 		return( 0 );

@@ -187,7 +187,7 @@ int main(
 
 	FSCLFS_TEST_RUN(
 	 "fsclfstools_signal_handler",
-	 fsclfs_test_tools_signal_handler )
+	 fsclfs_test_tools_signal_handler );
 
 #if defined( _MSC_VER )
 
@@ -199,11 +199,11 @@ int main(
 
 	FSCLFS_TEST_RUN(
 	 "fsclfstools_signal_attach",
-	 fsclfs_test_tools_signal_attach )
+	 fsclfs_test_tools_signal_attach );
 
 	FSCLFS_TEST_RUN(
 	 "fsclfstools_signal_detach",
-	 fsclfs_test_tools_signal_detach )
+	 fsclfs_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 

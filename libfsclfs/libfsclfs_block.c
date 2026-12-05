@@ -175,7 +175,7 @@ int libfsclfs_block_read(
 	uint32_t value_32bit            = 0;
 	uint16_t fixup_value            = 0;
 	uint16_t value_16bit            = 0;
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
 	if( block == NULL )
 	{
@@ -203,6 +203,9 @@ int libfsclfs_block_read(
 	{
 		memory_free(
 		 block->data );
+
+		block->data = NULL;
+		block->size = 0;
 	}
 	block_size = sizeof( fsclfs_block_header_t );
 
@@ -229,7 +232,8 @@ int libfsclfs_block_read(
 		 offset,
 		 offset );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	read_count = libbfio_handle_read_buffer_at_offset(
 	              file_io_handle,
 	              block_data,
@@ -261,7 +265,8 @@ int libfsclfs_block_read(
 		 sizeof( fsclfs_block_header_t ),
 		 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( memory_compare(
 	     ( (fsclfs_block_header_t *) block_data )->signature,
 	     fsclfs_block_signature,
@@ -744,7 +749,8 @@ int libfsclfs_block_read(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	block->data = block_data;
 	block->size = (uint32_t) number_of_sectors * io_handle->bytes_per_sector;
 

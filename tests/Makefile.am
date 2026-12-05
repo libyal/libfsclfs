@@ -50,6 +50,7 @@ check_PROGRAMS = \
 
 fsclfs_test_block_SOURCES = \
 	fsclfs_test_block.c \
+	fsclfs_test_libbfio.h \
 	fsclfs_test_libcerror.h \
 	fsclfs_test_libfsclfs.h \
 	fsclfs_test_macros.h \
@@ -57,8 +58,18 @@ fsclfs_test_block_SOURCES = \
 	fsclfs_test_unused.h
 
 fsclfs_test_block_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsclfs/libfsclfs.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 fsclfs_test_block_descriptor_SOURCES = \
 	fsclfs_test_block_descriptor.c \
@@ -145,6 +156,7 @@ fsclfs_test_notify_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fsclfs_test_owner_page_SOURCES = \
+	fsclfs_test_libbfio.h \
 	fsclfs_test_libcerror.h \
 	fsclfs_test_libfsclfs.h \
 	fsclfs_test_macros.h \
@@ -153,8 +165,18 @@ fsclfs_test_owner_page_SOURCES = \
 	fsclfs_test_unused.h
 
 fsclfs_test_owner_page_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsclfs/libfsclfs.la \
-	@LIBCERROR_LIBADD@
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 fsclfs_test_record_SOURCES = \
 	fsclfs_test_libcerror.h \
@@ -182,6 +204,7 @@ fsclfs_test_record_value_LDADD = \
 
 fsclfs_test_store_SOURCES = \
 	fsclfs_test_getopt.c fsclfs_test_getopt.h \
+	fsclfs_test_libbfio.h \
 	fsclfs_test_libcerror.h \
 	fsclfs_test_libclocale.h \
 	fsclfs_test_libcnotify.h \
@@ -192,7 +215,11 @@ fsclfs_test_store_SOURCES = \
 	fsclfs_test_store.c
 
 fsclfs_test_store_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
 	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
 	@LIBCNOTIFY_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \

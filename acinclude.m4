@@ -1,6 +1,6 @@
 dnl Checks for required headers and functions
 dnl
-dnl Version: 20260604
+dnl Version: 20200713
 
 dnl Function to detect if libfsclfs dependencies are available
 AC_DEFUN([AX_LIBFSCLFS_CHECK_LOCAL],

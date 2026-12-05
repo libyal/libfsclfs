@@ -1,6 +1,6 @@
 # Tests library functions and types.
 
-$LibraryTests = "block block_descriptor container container_descriptor error io_handle log_range notify owner_page record record_value stream stream_descriptor support"
+$LibraryTests = "block block_descriptor container container_descriptor error io_handle log_range notify owner_page record record_value store stream stream_descriptor support"
 $LibraryTestsWithInput = "store"
 $OptionSets = "" -split " "
 

@@ -207,19 +207,19 @@ int main(
 
 	FSCLFS_TEST_RUN(
 	 "libfsclfs_notify_set_verbose",
-	 fsclfs_test_notify_set_verbose )
+	 fsclfs_test_notify_set_verbose );
 
 	FSCLFS_TEST_RUN(
 	 "libfsclfs_notify_set_stream",
-	 fsclfs_test_notify_set_stream )
+	 fsclfs_test_notify_set_stream );
 
 	FSCLFS_TEST_RUN(
 	 "libfsclfs_notify_stream_open",
-	 fsclfs_test_notify_stream_open )
+	 fsclfs_test_notify_stream_open );
 
 	FSCLFS_TEST_RUN(
 	 "libfsclfs_notify_stream_close",
-	 fsclfs_test_notify_stream_close )
+	 fsclfs_test_notify_stream_close );
 
 	return( EXIT_SUCCESS );
 

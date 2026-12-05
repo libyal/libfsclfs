@@ -393,7 +393,7 @@ int info_handle_container_fprint(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve size",
+		 "%s: unable to retrieve size.",
 		 function );
 
 		goto on_error;

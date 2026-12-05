@@ -467,7 +467,8 @@ int libfsclfs_owner_page_read_virtual_log_range_array(
 		 number_of_streams * 16,
 		 0 );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( libcdata_array_resize(
 	     virtual_log_ranges_array,
 	     number_of_streams,
@@ -522,7 +523,8 @@ int libfsclfs_owner_page_read_virtual_log_range_array(
 			 log_range->start_lsn,
 			 log_range->end_lsn );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( libcdata_array_set_entry_by_index(
 		     virtual_log_ranges_array,
 		     stream_index,
@@ -547,7 +549,8 @@ int libfsclfs_owner_page_read_virtual_log_range_array(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	return( 1 );
 
 on_error:
@@ -661,16 +664,13 @@ int libfsclfs_owner_page_read_sector_mapping_array(
 		 sector_mapping_array_data_size,
 		 0 );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	region_offset             = offset - io_handle->region_owner_page_offset;
 	stream_number             = sector_mapping_array_data[ 0 ];
 	first_block_sector_number = sector_mapping_array_data[ 1 ];
 	last_block_sector_number  = sector_mapping_array_data[ 1 ];
 	sector_index              = 1;
-
-fprintf( stderr, "X: 0x%08" PRIx32 ": 0x%02" PRIx8 ", 0x%02" PRIx8 "\n",
- region_offset,
- sector_mapping_array_data[ 0 ], sector_mapping_array_data[ 1 ] );
 
 	sector_mapping_array_data      += 2;
 	sector_mapping_array_data_size -= 2;
@@ -774,7 +774,8 @@ fprintf( stderr, "X: 0x%08" PRIx32 ": 0x%02" PRIx8 ", 0x%02" PRIx8 "\n",
 				 region_offset + ( first_sector * io_handle->bytes_per_sector ),
 				 region_offset + ( sector_index * io_handle->bytes_per_sector ) - 1 );
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			if( virtual_full_log_range->current_lsn == 0 )
 			{
 				if( first_block_sector_number == 0 )
@@ -792,7 +793,8 @@ fprintf( stderr, "X: 0x%08" PRIx32 ": 0x%02" PRIx8 ", 0x%02" PRIx8 "\n",
 					 virtual_full_log_range->current_lsn,
 					 virtual_full_log_range->current_lsn + ( ( sector_index - first_sector ) * io_handle->bytes_per_sector ) - 1 );
 				}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				virtual_full_log_range->current_lsn = region_offset + ( sector_index * io_handle->bytes_per_sector );
 			}
 			stream_number             = sector_mapping_array_data[ 0 ];
@@ -857,7 +859,8 @@ fprintf( stderr, "X: 0x%08" PRIx32 ": 0x%02" PRIx8 ", 0x%02" PRIx8 "\n",
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	/* TODO determine physical block offset */
 
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -866,7 +869,8 @@ fprintf( stderr, "X: 0x%08" PRIx32 ": 0x%02" PRIx8 ", 0x%02" PRIx8 "\n",
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	return( 1 );
 
 on_error:
@@ -912,7 +916,7 @@ int libfsclfs_owner_page_read_scan_region(
 	libfsclfs_log_range_t *virtual_log_range  = NULL;
 	libfsclfs_block_t *block                  = NULL;
 	uint8_t *record_data                      = NULL;
-	static char *function                     = "libfsclfs_owner_page_read";
+	static char *function                     = "libfsclfs_owner_page_read_scan_region";
 	size_t record_data_size                   = 0;
 	uint64_t record_virtual_lsn               = 0;
 	uint32_t block_offset                     = 0;
@@ -983,7 +987,8 @@ int libfsclfs_owner_page_read_scan_region(
 					 *error );
 				}
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			libcerror_error_free(
 			 error );
 
@@ -1090,7 +1095,8 @@ int libfsclfs_owner_page_read_scan_region(
 			 virtual_log_range->start_lsn,
 			 virtual_log_range->end_lsn );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( libcdata_array_append_entry(
 		     owner_page->physical_log_ranges_array,
 		     &entry_index,

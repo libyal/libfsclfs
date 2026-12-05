@@ -35,6 +35,10 @@
 
 #include "../libfsclfs/libfsclfs_block_descriptor.h"
 
+uint8_t fsclfs_test_block_descriptor_data1[ 24 ] = {
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00,
+	0x00, 0x04, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00 };
+
 #if defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT )
 
 /* Tests the libfsclfs_block_descriptor_initialize function
@@ -270,6 +274,177 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsclfs_block_descriptor_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_block_descriptor_read_data(
+     void )
+{
+	libcerror_error_t *error                       = NULL;
+	libfsclfs_block_descriptor_t *block_descriptor = NULL;
+	int result                                     = 0;
+
+	/* Initialize test
+	 */
+	result = libfsclfs_block_descriptor_initialize(
+	          &block_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "block_descriptor",
+	 block_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfsclfs_block_descriptor_read_data(
+	          block_descriptor,
+	          fsclfs_test_block_descriptor_data1,
+	          24,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_UINT32(
+	 "block_descriptor->size",
+	 block_descriptor->size,
+	 512 );
+
+	FSCLFS_TEST_ASSERT_EQUAL_UINT32(
+	 "block_descriptor->offset",
+	 block_descriptor->offset,
+	 1024 );
+
+	FSCLFS_TEST_ASSERT_EQUAL_UINT32(
+	 "block_descriptor->block_number",
+	 block_descriptor->block_number,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libfsclfs_block_descriptor_read_data(
+	          NULL,
+	          fsclfs_test_block_descriptor_data1,
+	          24,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_block_descriptor_read_data(
+	          block_descriptor,
+	          NULL,
+	          24,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_block_descriptor_read_data(
+	          block_descriptor,
+	          fsclfs_test_block_descriptor_data1,
+	          0,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsclfs_block_descriptor_read_data(
+	          block_descriptor,
+	          fsclfs_test_block_descriptor_data1,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSCLFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsclfs_block_descriptor_free(
+	          &block_descriptor,
+	          &error );
+
+	FSCLFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "block_descriptor",
+	 block_descriptor );
+
+	FSCLFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( block_descriptor != NULL )
+	{
+		libfsclfs_block_descriptor_free(
+		 &block_descriptor,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT ) */
 
 /* The main program
@@ -296,6 +471,10 @@ int main(
 	FSCLFS_TEST_RUN(
 	 "libfsclfs_block_descriptor_free",
 	 fsclfs_test_block_descriptor_free );
+
+	FSCLFS_TEST_RUN(
+	 "libfsclfs_block_descriptor_read_data",
+	 fsclfs_test_block_descriptor_read_data );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSCLFS_DLL_IMPORT ) */
 

@@ -77,7 +77,7 @@ int libfsclfs_error_sprint(
  */
 int libfsclfs_error_backtrace_fprint(
      libfsclfs_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

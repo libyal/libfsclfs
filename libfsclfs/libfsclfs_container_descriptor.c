@@ -199,14 +199,15 @@ int libfsclfs_container_descriptor_read_data(
 		 data_size,
 		 0 );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( data_size != sizeof( fsclfs_base_log_container_attributes_record_data_t ) )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported container descriptor data size: %" PRIzd "\n",
+		 "%s: unsupported container descriptor data size: %" PRIzd ".",
 		 function,
 		 data_size );
 

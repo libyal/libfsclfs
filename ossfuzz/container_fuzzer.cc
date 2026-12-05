@@ -89,7 +89,7 @@ int LLVMFuzzerTestOneInput(
 	}
 	if( number_of_containers > 0 )
 	{
-		if( libfsclfs_store_get_container_by_index(
+		if( libfsclfs_store_get_container(
 		     store,
 		     0,
 		     &container,
