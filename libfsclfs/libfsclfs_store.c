@@ -842,7 +842,7 @@ int libfsclfs_store_open_containers(
 		 function );
 
 		return( -1 );
- 	}
+	}
 	if( libcdata_array_get_number_of_entries(
 	     internal_store->container_descriptors_array,
 	     &number_of_container_descriptors,
@@ -1351,7 +1351,7 @@ int libfsclfs_store_open_container(
 		 function );
 
 		return( -1 );
- 	}
+	}
 	if( filename == NULL )
 	{
 		libcerror_error_set(
@@ -1475,7 +1475,7 @@ int libfsclfs_store_open_container_wide(
 		 function );
 
 		return( -1 );
- 	}
+	}
 	if( filename == NULL )
 	{
 		libcerror_error_set(
@@ -1599,7 +1599,7 @@ int libfsclfs_store_open_container_file_io_handle(
 		 function );
 
 		return( -1 );
- 	}
+	}
 	if( file_io_handle == NULL )
 	{
 		libcerror_error_set(

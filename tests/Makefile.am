@@ -280,6 +280,7 @@ fsclfs_test_support_LDADD = \
 
 fsclfs_test_tools_info_handle_SOURCES = \
 	../fsclfstools/info_handle.c ../fsclfstools/info_handle.h \
+	fsclfs_test_getopt.c fsclfs_test_getopt.h \
 	fsclfs_test_libcerror.h \
 	fsclfs_test_macros.h \
 	fsclfs_test_memory.c fsclfs_test_memory.h \
@@ -387,6 +388,7 @@ CLEANFILES = \
 	$(check_AUTOTESTS) \
 	*.exe \
 	*.tmp \
+	fsclfs_test_tools_*.log \
 	notify_stream.log \
 	test_inputs_*.at
 

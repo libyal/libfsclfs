@@ -72,6 +72,120 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the fsclfstools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_tools_output_copyright_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test invocation of function only
+	 */
+	stream = file_stream_open(
+	          "fsclfs_test_tools_output.log",
+	          FILE_STREAM_OPEN_WRITE );
+
+	if( stream == NULL )
+	{
+		return( 0 );
+	}
+	fsclfstools_output_copyright_fprint(
+	 stream );
+
+	/* Test invocation with a NULL stream
+	 */
+	fsclfstools_output_copyright_fprint(
+	 NULL );
+
+	if( file_stream_close(
+	     stream ) != 0 )
+	{
+		return( 0 );
+	}
+	return( 1 );
+}
+
+/* Tests the fsclfstools_output_version_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_tools_output_version_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test invocation of function only
+	 */
+	stream = file_stream_open(
+	          "fsclfs_test_tools_output.log",
+	          FILE_STREAM_OPEN_WRITE );
+
+	if( stream == NULL )
+	{
+		return( 0 );
+	}
+	fsclfstools_output_version_fprint(
+	 stream,
+	 "fsclfsinfo" );
+
+	/* Test invocation with NULL arguments
+	 */
+	fsclfstools_output_version_fprint(
+	 NULL,
+	 "fsclfsinfo" );
+
+	fsclfstools_output_version_fprint(
+	 stream,
+	 NULL );
+
+	if( file_stream_close(
+	     stream ) != 0 )
+	{
+		return( 0 );
+	}
+	return( 1 );
+}
+
+/* Tests the fsclfstools_output_version_detailed_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int fsclfs_test_tools_output_version_detailed_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test invocation of function only
+	 */
+	stream = file_stream_open(
+	          "fsclfs_test_tools_output.log",
+	          FILE_STREAM_OPEN_WRITE );
+
+	if( stream == NULL )
+	{
+		return( 0 );
+	}
+	fsclfstools_output_version_detailed_fprint(
+	 stream,
+	 "fsclfsinfo" );
+
+	/* Test invocation with NULL arguments
+	 */
+	fsclfstools_output_version_detailed_fprint(
+	 NULL,
+	 "fsclfsinfo" );
+
+	fsclfstools_output_version_detailed_fprint(
+	 stream,
+	 NULL );
+
+	if( file_stream_close(
+	     stream ) != 0 )
+	{
+		return( 0 );
+	}
+	return( 1 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -91,11 +205,17 @@ int main(
 	 "fsclfstools_output_initialize",
 	 fsclfs_test_tools_output_initialize );
 
-	/* TODO add tests for fsclfstools_output_copyright_fprint */
+	FSCLFS_TEST_RUN(
+	 "fsclfstools_output_copyright_fprint",
+	 fsclfs_test_tools_output_copyright_fprint );
 
-	/* TODO add tests for fsclfstools_output_version_fprint */
+	FSCLFS_TEST_RUN(
+	 "fsclfstools_output_version_fprint",
+	 fsclfs_test_tools_output_version_fprint );
 
-	/* TODO add tests for fsclfstools_output_version_detailed_fprint */
+	FSCLFS_TEST_RUN(
+	 "fsclfstools_output_version_detailed_fprint",
+	 fsclfs_test_tools_output_version_detailed_fprint );
 
 	return( EXIT_SUCCESS );
 
