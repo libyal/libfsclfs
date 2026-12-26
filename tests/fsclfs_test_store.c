@@ -1547,10 +1547,10 @@ int fsclfs_test_store_build_synthetic_base_log(
      uint8_t *blf_data,
      size_t blf_data_size )
 {
-	uint8_t *block_data    = NULL;
-	uint8_t *record_data   = NULL;
-	uint32_t desc_index    = 0;
-	uint32_t rec_offset    = 0;
+	uint8_t *block_data     = NULL;
+	uint8_t *record_data    = NULL;
+	uint32_t desc_index     = 0;
+	uint32_t reccord_offset = 0;
 
 	if( ( blf_data == NULL )
 	 || ( blf_data_size < 32256 ) )
@@ -1686,8 +1686,8 @@ int fsclfs_test_store_build_synthetic_base_log(
 
 	/* Information records start at offset 112 + 4920 (record_data_offset = 4920)
 	 */
-	rec_offset  = 4920;
-	record_data = &( block_data[ 112 + 4920 ] );
+	reccord_offset = 4920;
+	record_data    = &( block_data[ 112 + 4920 ] );
 
 	/* 1. File info record (0xc1fdf006, 48 bytes) for stream 0
 	 */
@@ -1699,9 +1699,10 @@ int fsclfs_test_store_build_synthetic_base_log(
 	 48 );
 	byte_stream_copy_from_uint32_little_endian(
 	 &( record_data[ 8 + 24 ] ),
-	 rec_offset + 48 + 136 );
-	record_data += 48;
-	rec_offset  += 48;
+	 reccord_offset + 48 + 136 );
+
+	record_data    += 48;
+	reccord_offset += 48;
 
 	/* 2. Stream 0 attributes record (0xc1fdf007, 136 bytes) + UTF-16LE name "s0\0" (6 bytes + 2 pad = 8 bytes)
 	 */
@@ -1720,13 +1721,15 @@ int fsclfs_test_store_build_synthetic_base_log(
 	byte_stream_copy_from_uint64_little_endian(
 	 &( record_data[ 8 + 72 ] ),
 	 (uint64_t) 0x0000000500000000ULL );
-	record_data += 136;
-	rec_offset  += 136;
+
+	record_data    += 136;
+	reccord_offset += 136;
 
 	record_data[ 0 ] = 's';
 	record_data[ 2 ] = '0';
-	record_data += 8;
-	rec_offset  += 8;
+
+	record_data    += 8;
+	reccord_offset += 8;
 
 	/* 3. Stream 1 attributes record (0xc1fdf007, 136 bytes, no name)
 	 */
@@ -1745,8 +1748,9 @@ int fsclfs_test_store_build_synthetic_base_log(
 	byte_stream_copy_from_uint64_little_endian(
 	 &( record_data[ 8 + 72 ] ),
 	 (uint64_t) 0x0000000500000000ULL );
-	record_data += 136;
-	rec_offset  += 136;
+
+	record_data    += 136;
+	reccord_offset += 136;
 
 	/* 4. File info record (0xc1fdf006, 48 bytes) for container 0
 	 */
@@ -1758,9 +1762,9 @@ int fsclfs_test_store_build_synthetic_base_log(
 	 48 );
 	byte_stream_copy_from_uint32_little_endian(
 	 &( record_data[ 8 + 24 ] ),
-	 rec_offset + 48 + 48 );
+	 reccord_offset + 48 + 48 );
+
 	record_data += 48;
-	rec_offset  += 48;
 
 	/* 5. Container 0 attributes record (0xc1fdf008, 48 bytes): physical 0, logical 5, unknown2 = 1 + name "c0\0" (8 bytes)
 	 */
@@ -1782,13 +1786,13 @@ int fsclfs_test_store_build_synthetic_base_log(
 	byte_stream_copy_from_uint32_little_endian(
 	 &( record_data[ 8 + 16 ] ),
 	 1 );
+
 	record_data += 48;
-	rec_offset  += 48;
 
 	record_data[ 0 ] = 'c';
 	record_data[ 2 ] = '0';
+
 	record_data += 8;
-	rec_offset  += 8;
 
 	/* 6. Container 1 attributes record (0xc1fdf008, 48 bytes): physical 1, logical 3, unknown2 = 1
 	 */
@@ -1810,8 +1814,8 @@ int fsclfs_test_store_build_synthetic_base_log(
 	byte_stream_copy_from_uint32_little_endian(
 	 &( record_data[ 8 + 16 ] ),
 	 1 );
+
 	record_data += 48;
-	rec_offset  += 48;
 
 	/* 7. Container 2 attributes record (0xc1fdf008, 48 bytes): physical 2, logical 7, unknown2 = 1
 	 */

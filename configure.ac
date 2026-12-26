@@ -2,7 +2,7 @@ AC_PREREQ([2.71])
 
 AC_INIT(
   [libfsclfs],
-  [20261222],
+  [20261226],
   [https://github.com/libyal/libfsclfs/issues])
 
 AC_CONFIG_SRCDIR(

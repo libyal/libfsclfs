@@ -47,7 +47,7 @@ struct libfsclfs_io_handle
 	 */
 	uint32_t region_owner_page_offset;
 
-	/* Value to indicate if abort was signalled
+	/* Value to indicate if abort was signaled
 	 */
 	int abort;
 };
